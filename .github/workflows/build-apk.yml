@@ -1,7 +1,6 @@
 name: Build Kokpitle Fabia APK
 
 on:
-
   push:
     branches: [ main, master ]
   workflow_dispatch:
@@ -13,10 +12,10 @@ jobs:
       - name: Repo'yu çek
         uses: actions/checkout@v4
 
-      - name: Node.js 24 kur
+      - name: Node.js kur
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
 
       - name: Java 17 kur
         uses: actions/setup-java@v4
@@ -24,16 +23,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK ve Lisansları Hazırla
+      - name: SDK Lisanslarını Hazırla
         run: |
-          mkdir -p $HOME/Android/Sdk
-          export ANDROID_HOME=$HOME/Android/Sdk
-          mkdir -p $ANDROID_HOME/licenses
-          echo "8933bad161af4178b1185d8a377bb41da72598ba" > $ANDROID_HOME/licenses/android-sdk-license
-          echo "d56f5187473751e9f9a1b6597802ba77c041a22d" >> $ANDROID_HOME/licenses/android-sdk-license
-          echo "24333f8a63b6825ea9c5ff14f86c7885564b1c8f" >> $ANDROID_HOME/licenses/android-sdk-license
-          echo "84831b0e096d3a967e02f72465eefd897e632d64" >> $ANDROID_HOME/licenses/android-sdk-license
-          echo "d977f6f28b14ef6388e2380ac564cd86df766fb7" >> $ANDROID_HOME/licenses/android-sdk-license
+          mkdir -p $HOME/Android/Sdk/licenses
+          echo "8933bad161af4178b1185d8a377bb41da72598ba" > $HOME/Android/Sdk/licenses/android-sdk-license
+          echo "d56f5187473751e9f9a1b6597802ba77c041a22d" >> $HOME/Android/Sdk/licenses/android-sdk-license
+          echo "24333f8a63b6825ea9c5ff14f86c7885564b1c8f" >> $HOME/Android/Sdk/licenses/android-sdk-license
+          echo "84831b0e096d3a967e02f72465eefd897e632d64" >> $HOME/Android/Sdk/licenses/android-sdk-license
+          echo "d977f6f28b14ef6388e2380ac564cd86df766fb7" >> $HOME/Android/Sdk/licenses/android-sdk-license
 
       - name: Bağımlılıkları yükle
         run: npm ci --no-audit --no-fund || npm install
@@ -46,9 +43,8 @@ jobs:
           python3 android-patch/apply_patches.py
           npx cap sync android
 
-      - name: SDK Yolunu Yapılandır
-        run: |
-          echo "sdk.dir=$HOME/Android/Sdk" > android/local.properties
+      - name: local.properties Oluştur
+        run: echo "sdk.dir=$HOME/Android/Sdk" > android/local.properties
 
       - name: Debug APK derle
         run: |
