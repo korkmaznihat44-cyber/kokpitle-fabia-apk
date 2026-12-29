@@ -3,826 +3,338 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kokpit Fabia</title>
+    <title>3D Araç Kontrol Paneli</title>
+    <!-- model-viewer kütüphanesi -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
     <style>
         :root {
-            --accent-color: #10b981;
-            --accent-bg: rgba(16, 185, 129, 0.15);
-            --accent-border: rgba(16, 185, 129, 0.4);
+            --bg: #0f172a;
+            --card: #161f2c;
+            --border: #263445;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #10b981;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
+            font-family: system-ui, -apple-system, sans-serif;
         }
 
         body {
-            background-color: #0d1217;
-            color: #ffffff;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
         }
 
         .dashboard {
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            grid-template-rows: auto auto 1fr auto;
-            height: 100vh;
-            padding: 20px;
-            gap: 16px;
-            background: linear-gradient(135deg, #0d1217 0%, #161e26 100%);
-            transition: opacity 0.3s ease;
-        }
-
-        .dashboard.hidden {
-            display: none;
-        }
-
-        /* Uyarı Bandı */
-        .warning-banner {
-            grid-column: 1 / -1;
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            color: #ef4444;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .warning-banner.active {
-            display: flex;
-        }
-
-        /* Üst Sol - Sürücü Bilgisi ve Kompakt Hız */
-        .driver-card {
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .driver-info {
+            width: 100%;
+            max-width: 960px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 16px;
         }
 
-        .driver-info h1 {
-            font-size: 22px;
-            color: #ffffff;
-            font-weight: 700;
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 18px;
         }
 
-        .driver-info p {
-            font-size: 14px;
-            color: #8a99ad;
-        }
-
-        .mini-speedometer {
+        .speed-box {
             display: flex;
             align-items: center;
             gap: 12px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--accent-border);
-            padding: 10px 16px;
-            border-radius: 16px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            padding: 8px 18px;
         }
 
-        .mini-speed-val {
-            font-size: 32px;
+        .speed-value {
+            font-size: 2rem;
             font-weight: 800;
-            color: var(--accent-color);
-            line-height: 1;
+            color: var(--accent);
+            min-width: 48px;
+            text-align: right;
         }
 
-        .mini-speed-unit {
-            font-size: 12px;
-            color: #8a99ad;
+        .speed-unit {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #84cc16;
+            box-shadow: 0 0 10px rgba(132, 204, 22, 0.7);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 720px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .viewer-wrap {
+            position: relative;
+            height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.06), transparent 70%);
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            --poster-color: transparent;
+        }
+
+        .volume-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .volume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .volume-label {
+            font-size: 1rem;
             font-weight: 600;
         }
 
-        .status-icons {
-            display: flex;
-            gap: 8px;
+        .volume-percent {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
         }
 
-        /* Üst Sağ - Medya Kartı */
-        .media-card {
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            min-height: 84px;
-        }
-
-        .media-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .media-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: var(--accent-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-color);
-        }
-
-        .media-info h3 {
-            font-size: 15px;
-            color: #ffffff;
-        }
-
-        .media-info p {
-            font-size: 12px;
-            color: #8a99ad;
-        }
-
-        .media-controls {
-            display: flex;
-            gap: 10px;
-        }
-
-        .media-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        /* Sol Alt - Araba Görseli ve Alt Paneller */
-        .left-bottom {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            grid-row: span 2;
-        }
-
-        .car-preview {
-            flex: 1;
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .car-preview img {
-            width: 90%;
-            height: auto;
-            object-fit: contain;
-        }
-
-        .volume-controls {
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .volume-controls button {
-            background: transparent;
-            border: none;
-            color: #8a99ad;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .volume-bar {
-            flex: 1;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
+        .volume-bar-bg {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--border);
             overflow: hidden;
         }
 
-        .volume-fill {
-            width: 40%;
+        .volume-bar-fill {
             height: 100%;
-            background: var(--accent-color);
+            width: 50%;
+            background: var(--accent);
+            transition: width 0.15s ease;
         }
 
-        /* Sağ Alan - Izgara Menü ve Eylem Butonları */
-        .right-section {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .shortcut-grid {
+        .volume-buttons {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 16px;
-            flex: 1;
-        }
-
-        .shortcut-btn {
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            color: #ffffff;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .shortcut-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-color);
-        }
-
-        /* Eylem Butonları */
-        .action-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
 
-        .action-btn {
-            flex: 1;
-            background: rgba(22, 30, 38, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
+        .vol-btn {
+            font-size: 1.8rem;
+            font-weight: 700;
             padding: 14px;
             border-radius: 14px;
-            font-size: 14px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
             cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.2s ease;
         }
 
-        /* Renk Paleti */
-        .color-palette {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            padding-top: 8px;
+        .vol-btn:active {
+            transform: scale(0.96);
         }
 
-        .color-dot {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: transform 0.2s;
+        .vol-btn:hover {
+            border-color: var(--accent);
         }
 
-        .color-dot.active {
-            border-color: #ffffff;
-            transform: scale(1.1);
+        .hint {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.4;
         }
-
-        /* Uygulamalar Ekranı (Grid) */
-        .fullscreen-view {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #0d1217;
-            padding: 40px;
-            display: none;
-            flex-direction: column;
-            z-index: 100;
-        }
-
-        .fullscreen-view.active {
-            display: flex;
-        }
-
-        .fullscreen-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 40px;
-        }
-
-        .btn-back {
-            background: rgba(255, 255, 255, 0.05);
-            border: none;
-            color: #ffffff;
-            padding: 12px 24px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        /* Ayarlar Ekranı Stili */
-        .settings-container {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: 32px;
-            max-width: 1100px;
-            margin: 0 auto;
-            width: 100%;
-            flex: 1;
-        }
-
-        .settings-sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .settings-tab {
-            color: #8a99ad;
-            font-weight: 500;
-            font-size: 15px;
-            padding: 14px 20px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .settings-tab.active, .settings-tab:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .settings-content {
-            background: #161e26;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .settings-section h2 {
-            font-size: 20px;
-            margin-bottom: 20px;
-            color: #ffffff;
-        }
-
-        /* Form ve Liste Elemanları */
-        .settings-list {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .settings-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 12px;
-        }
-
-        .item-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .item-title {
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .item-desc {
-            font-size: 13px;
-            color: #8a99ad;
-        }
-
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 52px;
-            height: 28px;
-        }
-
-        .switch input { opacity: 0; width: 0; height: 0; }
-
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #374151; transition: .3s; border-radius: 28px;
-        }
-
-        .slider:before {
-            position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px;
-            background-color: white; transition: .3s; border-radius: 50%;
-        }
-
-        input:checked + .slider { background-color: var(--accent-color); }
-        input:checked + .slider:before { transform: translateX(24px); }
-
-        .custom-select {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            padding: 8px 12px;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .form-group label { font-size: 14px; color: #8a99ad; }
-
-        .form-group input {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            outline: none;
-        }
-
-        .apps-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .app-item {
-            background: rgba(22, 30, 38, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .app-item:hover { background: rgba(255, 255, 255, 0.15); }
-        .app-icon { font-size: 36px; }
-        .app-name { font-size: 16px; font-weight: 600; }
     </style>
 </head>
 <body>
 
-    <main class="dashboard" id="mainDashboard">
-        <!-- Uyarı Bandı -->
-        <div class="warning-banner" id="warningBanner">
-            <span>⚠️ UYARI: Hız Limiti Aşıldı veya Sistem Bildirimi Aktif</span>
-            <span style="cursor:pointer;" onclick="hideWarning()">✕</span>
+    <div class="dashboard">
+        <!-- Üst Hız Göstergesi ve Karşılama -->
+        <div class="top-bar">
+            <div style="color: white; font-size: 1.2rem; font-weight: 600;">Hoş geldin Nihat</div>
+            <div class="speed-box">
+                <span id="speedValue" class="speed-value">0</span>
+                <span class="speed-unit">KM/S</span>
+                <span class="status-dot" id="gpsDot" title="GPS Durumu"></span>
+            </div>
         </div>
 
-        <!-- Sol Üst -->
-        <header class="driver-card">
-            <div class="driver-info">
-                <h1 id="displayName">Hoş geldin Nihat</h1>
-                <p id="clock">20:20</p>
-                <p>29 Aralık 2026</p>
-                <p id="greetingText">İyi akşamlar</p>
-            </div>
-
-            <div class="mini-speedometer">
-                <span class="mini-speed-val" id="miniSpeed">0</span>
-                <span class="mini-speed-unit">KM/S</span>
-            </div>
-
-            <div class="status-icons">
-                <span>🟢</span>
-            </div>
-        </header>
-
-        <!-- Sağ Üst - Medya Kartı -->
-        <section class="media-card" id="mediaCard">
-            <div class="media-left">
-                <div class="media-icon">🎵</div>
-                <div class="media-info">
-                    <h3>Şu an bir şey çalmıyor</h3>
-                    <p>Müzik uygulamasını açmak için dokunun</p>
+        <div class="main-grid">
+            <!-- 3D Araba (model-viewer) -->
+            <div class="card">
+                <div class="viewer-wrap">
+                    <model-viewer id="carViewer" src="araba.glb" alt="3D Araba Modeli" camera-controls auto-rotate shadow-intensity="1" exposure="1" interaction-prompt="auto"></model-viewer>
                 </div>
-            </div>
-            <div class="media-controls" id="mediaControls" style="display: none;">
-                <button class="media-btn">⏮</button>
-                <button class="media-btn">⏸</button>
-                <button class="media-btn">⏭</button>
-            </div>
-        </section>
-
-        <!-- Sol Orta/Alt -->
-        <aside class="left-bottom">
-            <div class="car-preview">
-                <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80" alt="Beyaz Skoda Fabia" id="carImage">
+                <p class="hint" style="margin-top:10px;">3D araba modeli için araba.glb dosya yolunu kendi modelinizle değiştirebilirsiniz.</p>
             </div>
 
-            <div class="volume-controls">
-                <span>🔊</span>
-                <button>-</button>
-                <div class="volume-bar"><div class="volume-fill"></div></div>
-                <button>+</button>
-            </div>
-        </aside>
-
-        <!-- Sağ Alan -->
-        <section class="right-section">
-            <div class="shortcut-grid">
-                <div class="shortcut-btn" onclick="launchApp('radio')"><span>📡</span><span id="labelRadio">Radyo</span></div>
-                <div class="shortcut-btn" onclick="launchApp('phone')"><span>📞</span><span>Telefon</span></div>
-                <div class="shortcut-btn" onclick="launchApp('navigation')"><span>🧭</span><span id="labelNav">Navigasyon</span></div>
-                <div class="shortcut-btn" onclick="toggleMusic()"><span>🎵</span><span>Müzik</span></div>
-                <div class="shortcut-btn" onclick="showApps()"><span>📱</span><span>Uygulamalar</span></div>
-                <div class="shortcut-btn" onclick="openSettings()"><span>⚙️</span><span>Ayarlar</span></div>
-            </div>
-
-            <div class="action-row">
-                <button class="action-btn">☀️ Gündüz</button>
-                <button class="action-btn">▲ Yola çık</button>
-                <button class="action-btn">❗ Uyarılar</button>
-                <button class="action-btn">⛶ Büyüt</button>
-            </div>
-
-            <div class="color-palette" id="mainPalette">
-                <div class="color-dot active" data-color="#10b981" style="background: #10b981;"></div>
-                <div class="color-dot" data-color="#00d2ff" style="background: #00d2ff;"></div>
-                <div class="color-dot" data-color="#06b6d4" style="background: #06b6d4;"></div>
-                <div class="color-dot" data-color="#f97316" style="background: #f97316;"></div>
-                <div class="color-dot" data-color="#8b5cf6" style="background: #8b5cf6;"></div>
-                <div class="color-dot" data-color="#ef4444" style="background: #ef4444;"></div>
-                <div class="color-dot" data-color="#ec4899" style="background: #ec4899;"></div>
-                <div class="color-dot" data-color="#6b7280" style="background: #6b7280;"></div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Uygulamalar Ekranı -->
-    <section class="fullscreen-view" id="appsView">
-        <div class="fullscreen-header">
-            <button class="btn-back" onclick="hideAll()">← Geri</button>
-            <h2>Uygulamalar</h2>
-        </div>
-        <div class="apps-grid">
-            <div class="app-item" onclick="launchApp('radio')"><span class="app-icon">📡</span><span class="app-name">Radyo</span></div>
-            <div class="app-item" onclick="launchApp('phone')"><span class="app-icon">📞</span><span class="app-name">Telefon</span></div>
-            <div class="app-item" onclick="launchApp('navigation')"><span class="app-icon">🧭</span><span class="app-name">Navigasyon</span></div>
-            <div class="app-item" onclick="toggleMusic()"><span class="app-icon">🎵</span><span class="app-name">Müzik</span></div>
-            <div class="app-item" onclick="launchApp('android-auto')"><span class="app-icon">🤖</span><span class="app-name">Android Auto</span></div>
-            <div class="app-item" onclick="launchApp('carplay')"><span class="app-icon">🚗</span><span class="app-name">CarPlay</span></div>
-            <div class="app-item" onclick="openSettings()"><span class="app-icon">⚙️</span><span class="app-name">Ayarlar</span></div>
-        </div>
-    </section>
-
-    <!-- Ayarlar Ekranı -->
-    <section class="fullscreen-view" id="settingsView">
-        <div class="fullscreen-header">
-            <button class="btn-back" onclick="hideAll()">← Geri</button>
-            <h2>Ayarlar</h2>
-        </div>
-        <div class="settings-container">
-            <div class="settings-sidebar">
-                <div class="settings-tab" onclick="switchSettingsTab('appearance')">Görünüm</div>
-                <div class="settings-tab active" onclick="switchSettingsTab('welcome')">Karşılama</div>
-                <div class="settings-tab" onclick="switchSettingsTab('display')">Ekran ve ses</div>
-                <div class="settings-tab" onclick="switchSettingsTab('alerts')">Uyarılar</div>
-                <div class="settings-tab" onclick="switchSettingsTab('apps')">Uygulamalar</div>
-                <div class="settings-tab" onclick="switchSettingsTab('devices')">Cihaz ve izinler</div>
-                <div class="settings-tab" onclick="switchSettingsTab('about')">Hakkında</div>
-            </div>
-
-            <div class="settings-content" id="settingsContent">
-                <!-- İçerik Dinamik -->
+            <!-- Ses Kontrol Paneli (+ / -) -->
+            <div class="card volume-panel">
+                <div class="volume-header">
+                    <span class="volume-label">Ses Kontrolü</span>
+                    <span id="volumePercent" class="volume-percent">%50</span>
+                </div>
+                <div class="volume-bar-bg">
+                    <div id="volumeBarFill" class="volume-bar-fill"></div>
+                </div>
+                <div class="volume-buttons">
+                    <button id="volDown" class="vol-btn" aria-label="Sesi Azalt">-</button>
+                    <button id="volUp" class="vol-btn" aria-label="Sesi Artır">+</button>
+                </div>
+                <p class="hint" id="volumeStatus">Web Audio API hazır. İlk tıklamada etkinleşir.</p>
+                <p class="hint" id="gpsStatus">GPS hızı bekleniyor. Konum izni verilirse hız otomatik güncellenir.</p>
             </div>
         </div>
-    </section>
+    </div>
 
     <script>
-        let appMappings = {
-            radio: "FM Radyo",
-            phone: "Telefon",
-            navigation: "ZLink Harita",
-            music: "Müzik Çalar"
-        };
+        // --- Web Audio API & Medya Ses Kontrolü ---
+        let volume = 50;
+        let audioCtx = null;
+        let masterGain = null;
+        const volumePercentEl = document.getElementById("volumePercent");
+        const volumeBarFillEl = document.getElementById("volumeBarFill");
+        const volumeStatusEl = document.getElementById("volumeStatus");
 
-        function updateDashboard() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('clock').textContent = `${hours}:${minutes}`;
-
-            const currentHour = now.getHours();
-            const greeting = document.getElementById('greetingText');
-            if (currentHour >= 18 || currentHour < 6) {
-                greeting.textContent = "İyi akşamlar";
-            } else {
-                greeting.textContent = "İyi günler";
-            }
-        }
-        setInterval(updateDashboard, 1000);
-        updateDashboard();
-
-        function changeTheme(color) {
-            document.documentElement.style.setProperty('--accent-color', color);
-            document.documentElement.style.setProperty('--accent-bg', color + '22');
-            document.documentElement.style.setProperty('--accent-border', color + '66');
-
-            document.querySelectorAll('.color-dot').forEach(dot => {
-                if (dot.getAttribute('data-color') === color) {
-                    dot.classList.add('active');
-                } else {
-                    dot.classList.remove('active');
+        function initWebAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {
+                    volumeStatusEl.textContent = "Tarayıcı Web Audio API desteklemiyor.";
+                    return false;
                 }
+                audioCtx = new AudioContextClass();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = volume / 100;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+            return true;
+        }
+
+        function playVolumeFeedbackTone() {
+            if (!audioCtx || !masterGain) return;
+            const osc = audioCtx.createOscillator();
+            const beepGain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 520 + volume * 2;
+            beepGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            beepGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.connect(beepGain);
+            beepGain.connect(masterGain);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.09);
+        }
+
+        function syncMediaElements(normalizedVolume) {
+            document.querySelectorAll("audio, video").forEach((el) => {
+                el.volume = normalizedVolume;
             });
         }
 
-        document.querySelectorAll('#mainPalette .color-dot').forEach(dot => {
-            dot.addEventListener('click', () => {
-                const color = dot.getAttribute('data-color');
-                changeTheme(color);
-            });
-        });
-
-        function applyActiveColor(color) {
-            document.querySelectorAll('.color-dot').forEach(dot => {
-                if (dot.getAttribute('data-color').toLowerCase() === color.toLowerCase()) {
-                    dot.classList.add('active');
-                } else {
-                    dot.classList.remove('active');
-                }
-            });
+        function updateVolumeUI() {
+            volumePercentEl.textContent = "%" + volume;
+            volumeBarFillEl.style.width = volume + "%";
         }
 
-        function toggleWarningBanner(show) {
-            const banner = document.getElementById('warningBanner');
-            if (show) {
-                banner.classList.add('active');
+        function setMediaVolume(nextVolume) {
+            volume = Math.max(0, Math.min(100, nextVolume));
+            const normalized = volume / 100;
+            updateVolumeUI();
+
+            const audioReady = initWebAudio();
+            if (audioReady && masterGain) {
+                masterGain.gain.setTargetAtTime(normalized, audioCtx.currentTime, 0.02);
+                playVolumeFeedbackTone();
+            }
+
+            syncMediaElements(normalized);
+
+            if (window.AndroidVolumeBridge && typeof window.AndroidVolumeBridge.setMediaVolume === "function") {
+                window.AndroidVolumeBridge.setMediaVolume(volume);
+                volumeStatusEl.textContent = "Cihaz ve web medya sesi: %" + volume;
             } else {
-                banner.classList.remove('active');
+                volumeStatusEl.textContent = "Web Audio / sayfa medya sesi: %" + volume;
             }
         }
 
-        function hideWarning() {
-            toggleWarningBanner(false);
+        function adjustVolume(delta) {
+            setMediaVolume(volume + delta);
         }
 
-        function launchApp(appKey) {
-            alert(appMappings[appKey] + " tetikleniyor...");
-        }
+        document.getElementById("volUp").addEventListener("click", () => adjustVolume(5));
+        document.getElementById("volDown").addEventListener("click", () => adjustVolume(-5));
+        updateVolumeUI();
 
-        function switchSettingsTab(tabName) {
-            document.querySelectorAll('.settings-tab').forEach(tab => tab.classList.remove('active'));
-            event.currentTarget.classList.add('active');
+        // --- GPS ile hız göstergesi (km/s) ---
+        const speedValueEl = document.getElementById("speedValue");
+        const gpsStatusEl = document.getElementById("gpsStatus");
 
-            const content = document.getElementById('settingsContent');
-            content.innerHTML = '';
-
-            if (tabName === 'appearance') {
-                content.innerHTML = `
-                    <div class="settings-section">
-                        <h2>Renk Teması</h2>
-                        <div class="color-palette">
-                            <div class="color-dot active" data-color="#10b981" style="background: #10b981;"></div>
-                            <div class="color-dot" data-color="#00d2ff" style="background: #00d2ff;"></div>
-                            <div class="color-dot" data-color="#06b6d4" style="background: #06b6d4;"></div>
-                            <div class="color-dot" data-color="#f97316" style="background: #f97316;"></div>
-                            <div class="color-dot" data-color="#8b5cf6" style="background: #8b5cf6;"></div>
-                            <div class="color-dot" data-color="#ef4444" style="background: #ef4444;"></div>
-                            <div class="color-dot" data-color="#ec4899" style="background: #ec4899;"></div>
-                            <div class="color-dot" data-color="#6b7280" style="background: #6b7280;"></div>
-                        </div>
-                    </div>
-                `;
-                document.querySelectorAll('#settingsContent .color-dot').forEach(dot => {
-                    dot.addEventListener('click', () => changeTheme(dot.getAttribute('data-color')));
-                });
-                const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
-                applyActiveColor(activeColor);
-            } else if (tabName === 'welcome') {
-                content.innerHTML = `
-                    <div class="settings-section">
-                        <h2>Karşılama Ayarları</h2>
-                        <div class="form-group">
-                            <label>Karşılama Yazısı</label>
-                            <input type="text" value="${document.getElementById('displayName').innerText}" oninput="document.getElementById('displayName').innerText = this.value">
-                        </div>
-                    </div>
-                `;
-            } else if (tabName === 'alerts') {
-                content.innerHTML = `
-                    <div class="settings-section">
-                        <h2>Sürüş Uyarıları</h2>
-                        <div class="settings-list">
-                            <div class="settings-item">
-                                <div class="item-info"><span class="item-title">Hız Uyarısı</span></div>
-                                <label class="switch"><input type="checkbox" checked onchange="toggleWarningBanner(this.checked)"><span class="slider"></span></label>
-                            </div>
-                            <div class="settings-item">
-                                <div class="item-info"><span class="item-title">Mola Uyarısı</span></div>
-                                <label class="switch"><input type="checkbox" checked onchange="toggleWarningBanner(this.checked)"><span class="slider"></span></label>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tabName === 'apps') {
-                content.innerHTML = `
-                    <div class="settings-section">
-                        <h2>Uygulama Kısayolları</h2>
-                        <div class="settings-list">
-                            <div class="settings-item">
-                                <div class="item-info"><span class="item-title">Radyo Tuşu</span></div>
-                                <select class="custom-select" onchange="appMappings.radio = this.value; document.getElementById('labelRadio').innerText = this.value.split(' ')[1] || 'Radyo'">
-                                    <option>FM Radyo</option>
-                                    <option>Spotify</option>
-                                </select>
-                            </div>
-                            <div class="settings-item">
-                                <div class="item-info"><span class="item-title">Navigasyon Tuşu</span></div>
-                                <select class="custom-select" onchange="appMappings.navigation = this.value; document.getElementById('labelNav').innerText = this.value.split(' ')[1] || 'Harita'">
-                                    <option>ZLink Harita</option>
-                                    <option>Google Haritalar</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tabName === 'devices') {
-                content.innerHTML = `
-                    <div class="settings-section">
-                        <h2>Cihaz ve Başlatıcı Ayarları</h2>
-                        <p style="color:#8a99ad; margin-bottom: 16px;">Bu uygulamayı varsayılan ana ekran başlatıcı olarak yapılandırın.</p>
-                        <button class="action-btn" style="width: auto;">Varsayılan Başlatıcı Yap</button>
-                    </div>
-                `;
-            } else {
-                content.innerHTML = `<div class="settings-section"><h2>${tabName.toUpperCase()}</h2><p style="color:#8a99ad;">Yapılandırma yükleniyor...</p></div>`;
-            }
-        }
-
-        switchSettingsTab('welcome');
-
-        function toggleMusic() {
-            const controls = document.getElementById('mediaControls');
-            const mediaInfo = document.querySelector('.media-info h3');
-            if (controls.style.display === 'none') {
-                controls.style.display = 'flex';
-                mediaInfo.textContent = "Örnek Parça - Sanatçı";
-            } else {
-                controls.style.display = 'none';
-                mediaInfo.textContent = "Şu an bir şey çalmıyor";
-            }
-        }
-
-        function showApps() {
-            document.getElementById('mainDashboard').classList.add('hidden');
-            document.getElementById('appsView').classList.add('active');
-        }
-
-        function openSettings() {
-            document.getElementById('mainDashboard').classList.add('hidden');
-            document.getElementById('settingsView').classList.add('active');
-        }
-
-        function hideAll() {
-            document.getElementById('mainDashboard').classList.remove('hidden');
-            document.getElementById('appsView').classList.remove('active');
-            document.getElementById('settingsView').classList.remove('active');
+        if ("geolocation" in navigator) {
+            navigator.geolocation.watchPosition(
+                (position) => {
+                    const speedMps = position.coords.speed;
+                    if (speedMps !== null && !Number.isNaN(speedMps)) {
+                        const speedKmh = Math.round(speedMps * 3.6);
+                        speedValueEl.textContent = speedKmh;
+                        gpsStatusEl.textContent = "GPS bağlantısı aktif.";
+                    } else {
+                        speedValueEl.textContent = "0";
+                        gpsStatusEl.textContent = "GPS aktif, hareket bekleniyor.";
+                    }
+                },
+                () => {
+                    gpsStatusEl.textContent = "GPS izni alınamadı veya kullanılamıyor.";
+                },
+                { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
+            );
+        } else {
+            gpsStatusEl.textContent = "Tarayıcınız GPS özelliğini desteklemiyor.";
         }
     </script>
 </body>
