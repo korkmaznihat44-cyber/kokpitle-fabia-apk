@@ -1,6 +1,7 @@
 name: Build Kokpitle Fabia APK
 
 on:
+
   push:
     branches: [ main, master ]
   workflow_dispatch:
@@ -44,6 +45,10 @@ jobs:
           fi
           python3 android-patch/apply_patches.py
           npx cap sync android
+
+      - name: SDK Yolunu Yapılandır
+        run: |
+          echo "sdk.dir=$HOME/Android/Sdk" > android/local.properties
 
       - name: Debug APK derle
         run: |
