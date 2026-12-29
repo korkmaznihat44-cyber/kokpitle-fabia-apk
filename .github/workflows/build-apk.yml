@@ -25,6 +25,8 @@ jobs:
 
       - name: Android SDK kur
         uses: android-actions/setup-android@v3
+        with:
+          accept-license: true
 
       - name: Bağımlılıkları yükle
         run: npm ci --no-audit --no-fund || npm install
