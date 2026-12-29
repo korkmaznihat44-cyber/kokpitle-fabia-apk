@@ -23,12 +23,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK araçlarını kur
-        run: |
-          mkdir -p $HOME/Android/Sdk
-          export ANDROID_HOME=$HOME/Android/Sdk
-          echo y | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "cmdline-tools;latest" || true
-          echo y | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
 
       - name: Bağımlılıkları yükle
         run: npm ci --no-audit --no-fund || npm install
@@ -44,7 +42,6 @@ jobs:
       - name: Debug APK derle
         run: |
           cd android
-          export ANDROID_HOME=$HOME/Android/Sdk
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
