@@ -2,835 +2,362 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kokpitile Fabia - Komple Kontrol</title>
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akıllı Araç Paneli</title>
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.esm.js"></script>
     <style>
         :root {
-            --bg-color: #07090e;
-            --surface: #10151f;
-            --surface-hover: #1a2333;
-            --border: #26334d;
-            --text-primary: #f0f4f8;
-            --text-secondary: #8c9cb3;
-            --accent-green: #34d399;
-            --accent-blue: #38bdf8;
-            --warning-amber: #fbbf24;
-            --alert-red: #ef4444;
-            --screen-brightness: 1;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        html, body {
-            width: 100vw;
-            height: 100dvh;
-            overflow: hidden;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            filter: brightness(var(--screen-brightness));
-            transition: background-color 0.4s ease, filter 0.2s ease;
+            --surface: #0a0c10;
+            --surface-hover: #161a22;
+            --text-primary: #ffffff;
+            --text-secondary: #8892b0;
+            --border: #21262d;
+            --accent-green: #3fb950;
+            --accent-blue: #58a6ff;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
         }
 
         body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--surface);
+            color: var(--text-primary);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            padding: 1vw calc(16px + 1vw);
-            gap: 1vh;
+            width: 100vw;
+            height: 100dvh;
+            transition: background-color 0.3s ease;
         }
 
-        /* Üst Bilgi Alanı */
-        .top-bar {
+        header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1.5vw;
-            padding: 1vh 2vw;
-            min-height: 8vh;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 12, 16, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
         }
 
-        .welcome-section {
-            display: flex;
-            align-items: center;
-            gap: 0.8vw;
-        }
-
-        .welcome-icon {
-            color: var(--accent-green);
-            width: 2vw;
-            height: 2vw;
-            min-width: 20px;
-            min-height: 20px;
-        }
-
-        .welcome-title {
-            font-size: clamp(1.1rem, 2vw, 1.8rem);
-            font-weight: 700;
+        .settings-btn {
+            background: var(--surface-hover);
             color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
+
+        .settings-btn:hover { border-color: var(--accent-blue); }
 
         .time-date-container {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 2px;
-        }
-
-        .time {
-            font-size: clamp(1.4rem, 2.5vw, 2.2rem);
-            font-weight: 800;
-            line-height: 1;
-        }
-
-        .sub-time-info {
-            font-size: clamp(0.7rem, 1vw, 0.9rem);
-            color: var(--text-secondary);
-        }
-
-        .brand-section {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-pill {
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            border-radius: 0.8vw;
-            padding: 0.8vh 1.5vw;
-            font-size: clamp(0.85rem, 1.2vw, 1.1rem);
-            font-weight: 700;
-            color: var(--accent-green);
             cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
         }
 
-        /* Ana Gövde Düzeni */
-        .main-layout {
+        .time-date-container:hover { background: var(--surface-hover); }
+
+        #clock { font-size: 1.5rem; font-weight: bold; line-height: 1.2; }
+        #date { font-size: 0.75rem; color: var(--text-secondary); }
+
+        main {
+            flex: 1;
             display: grid;
-            grid-template-columns: 1fr 1.3fr;
-            gap: 1vw;
-            flex-grow: 1;
-            overflow: hidden;
-            max-height: 85dvh;
-        }
-
-        /* Sol Taraf: 3D Araba, Göstergeler ve Kontroller */
-        .left-column {
-            display: flex;
-            flex-direction: column;
-            gap: 1vh;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1.5vw;
-            padding: 1vw;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+            padding: 16px;
             position: relative;
             overflow: hidden;
         }
 
-        /* Üst Durum Çubuğu */
-        .car-top-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.8vh 1vw;
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            border-radius: 1vw;
-        }
-
-        .headlight-indicator {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.8vh 1vw;
-            border-radius: 0.8vw;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-size: clamp(0.75rem, 1vw, 0.95rem);
-        }
-
-        .headlight-icon {
-            color: var(--text-secondary);
-            transition: color 0.3s ease;
-            width: 1.2vw;
-            height: 1.2vw;
-            min-width: 16px;
-            min-height: 16px;
-        }
-
-        .headlight-indicator.active .headlight-icon {
-            color: var(--warning-amber);
-        }
-
-        /* Analog Kadran Alanı */
-        .speedometer-dial-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.8vw;
-        }
-
-        .no-speed {
-            display: none;
-        }
-
-        .speed-number {
-            font-family: monospace;
-            font-size: clamp(1.1rem, 1.8vw, 1.5rem);
-            font-weight: bold;
-            color: var(--text-primary);
-        }
-
-        .dial-svg {
-            width: clamp(40px, 4.5vw, 65px);
-            height: clamp(40px, 4.5vw, 65px);
-            transform: rotate(-90deg);
-        }
-
-        .dial-needle {
-            transition: transform 0.3s ease-out, stroke 0.3s ease;
-            transform-origin: 50% 50%;
-        }
-
-        /* Hızlı Parlaklık Kontrolü */
-        .quick-brightness {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 0.6vh 0.8vw;
-            border-radius: 0.8vw;
-        }
-
-        .quick-brightness input[type=range] {
-            width: clamp(60px, 6vw, 100px);
-            accent-color: var(--accent-green);
-            cursor: pointer;
-        }
-
-        /* 3D Araba Sahnesi */
-        .car-stage {
-            flex-grow: 1;
-            min-height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border-radius: 1vw;
-        }
-
-        model-viewer {
-            width: 100%;
-            height: 100%;
-            outline: none;
-        }
-
-        /* Kontrol İnce-Çubuğu */
-        .control-pill {
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            border-radius: 1.2vw;
-            padding: 1vh 1.2vw;
+        .dial-zone {
             display: flex;
             flex-direction: column;
-            gap: 0.8vh;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .connectivity-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5vw;
+        .speedometer-dial-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.1s ease;
+            transform-origin: center center;
         }
 
-        .action-button {
+        .zoom-controls {
+            position: absolute;
+            bottom: 16px;
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .zoom-controls button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .car-zone {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 0.8vh 1vw;
-            border-radius: 0.8vw;
-            font-size: clamp(0.75rem, 1vw, 0.9rem);
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-primary);
+            background: var(--surface-hover);
             border: 1px solid var(--border);
-            cursor: pointer;
-            transition: all 0.15s ease;
+            border-radius: 16px;
+            overflow: hidden;
         }
 
-        .action-button:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-blue);
+        model-viewer { width: 100%; height: 100%; outline: none; }
+
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background: rgba(10, 12, 16, 0.9);
         }
 
-        /* Ses Kontrol Bölümü */
-        .audio-controls {
+        .card {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-top: 1px solid var(--border);
-            padding-top: 0.8vh;
         }
 
-        .vol-group {
-            display: flex;
-            align-items: center;
-            gap: 0.5vw;
-        }
+        .volume-controls { display: flex; align-items: center; gap: 8px; }
 
         .vol-btn {
             background: var(--surface);
             border: 1px solid var(--border);
-            color: var(--text-primary);
-            width: clamp(30px, 2.5vw, 40px);
-            height: clamp(30px, 2.5vw, 40px);
-            border-radius: 0.6vw;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(1rem, 1.5vw, 1.3rem);
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .vol-slide-container {
-            width: clamp(80px, 8vw, 140px);
-            height: 8px;
-            background: var(--border);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .vol-slide-fill {
-            height: 100%;
-            width: 40%;
-            background: var(--accent-green);
-            transition: width 0.15s ease;
-        }
-
-        .mute-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
-            padding: 0.6vh 1vw;
-            border-radius: 0.6vw;
-            font-size: clamp(0.75, 1vw, 0.9rem);
-            font-weight: 600;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .mute-btn.muted::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 5%;
-            width: 90%;
-            height: 2px;
-            background: var(--alert-red);
-            transform: rotate(-15deg);
-        }
-
-        /* Sağ Taraf: Uygulama Izgarası */
-        .right-column {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 1vw;
-        }
-
-        .app-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1.5vw;
-            padding: 1.5vw;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.15s ease;
-            cursor: pointer;
-        }
-
-        .app-card:hover {
-            border-color: rgba(52, 211, 153, 0.4);
-        }
-
-        .app-icon-wrap {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .app-icon {
-            color: var(--accent-green);
-            width: clamp(20px, 2.5vw, 32px);
-            height: clamp(20px, 2.5vw, 32px);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background-color: var(--accent-green);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--accent-green);
-        }
-
-        .app-label {
-            font-size: clamp(0.9rem, 1.2vw, 1.2rem);
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        /* Ayarlar Ekranı */
-        .settings-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100dvh;
-            background: var(--bg-color);
-            display: none;
-            z-index: 300;
-            grid-template-columns: 240px 1fr;
-            overflow: hidden;
-        }
-
-        .settings-sidebar {
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            padding: 2vh;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5vh;
-        }
-
-        .settings-nav-item {
-            padding: 1.2vh 1vw;
-            border-radius: 0.8vw;
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--text-secondary);
-            font-size: clamp(0.85rem, 1vw, 1rem);
-        }
-
-        .settings-nav-item.active {
-            background: var(--accent-green);
-            color: #07090e;
-        }
-
-        .settings-content {
-            padding: 3vh;
-            overflow-y: auto;
-            position: relative;
-        }
-
-        .settings-panel {
-            display: none;
-            flex-direction: column;
-            gap: 2vh;
-            max-width: 700px;
-        }
-
-        .settings-panel.active {
-            display: flex;
-        }
-
-        .setting-group {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1vw;
-            padding: 2vw;
-            display: flex;
-            flex-direction: column;
-            gap: 1vh;
-        }
-
-        .setting-group h2 {
-            font-size: clamp(1rem, 1.3vw, 1.3rem);
-        }
-
-        .theme-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.5vw;
-            margin-top: 1vh;
-        }
-
-        .theme-swatch {
-            height: 45px;
-            border-radius: 0.6vw;
-            cursor: pointer;
-            border: 2px solid transparent;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            color: #07090e;
-            font-size: clamp(0.7rem, 0.9vw, 0.9rem);
-        }
-
-        .theme-swatch.active {
-            border-color: #ffffff;
-            box-shadow: 0 0 10px rgba(255,255,255,0.3);
-        }
-
-        .input-text {
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 1.2vh 1vw;
-            border-radius: 0.8vw;
-            font-size: clamp(0.9rem, 1.1vw, 1.1rem);
-            outline: none;
-            width: 100%;
-        }
-
-        .permission-btn {
-            background: var(--accent-green);
-            color: #07090e;
-            border: none;
-            padding: 1vh 1.5vw;
-            border-radius: 0.8vw;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 0.5vh;
-            align-self: flex-start;
-            font-size: clamp(0.85rem, 1vw, 1rem);
-        }
-
-        .permission-btn:active {
-            transform: scale(0.98);
-        }
-
-        #locStatus, #notifyStatus {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            margin-left: 0.5vw;
-        }
-
-        .close-settings {
-            position: absolute;
-            top: 2vh;
-            right: 2vw;
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
             color: white;
-            padding: 1vh 1.5vw;
-            border-radius: 0.8vw;
-            font-weight: 700;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
             cursor: pointer;
-            z-index: 10;
         }
+
+        .vol-bar { width: 80px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+        .vol-fill { height: 100%; background: var(--accent-green); width: 40%; transition: width 0.2s; }
+
+        /* Modal Stilleri */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100dvh;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .theme-palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .theme-option {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; }
     </style>
 </head>
 <body>
 
-    <!-- Üst Bilgi Alanı -->
-    <header class="top-bar">
-        <div class="welcome-section">
-            <svg class="welcome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <h1 class="welcome-title" id="mainWelcomeTitle">Hoş geldin Ahmet</h1>
+<header>
+    <button class="settings-btn" onclick="openModal()">Ayarlar</button>
+    <div class="time-date-container" onclick="openTimeModal()">
+        <span id="clock">00:00</span>
+        <span id="date">01.01.2026</span>
+    </div>
+</header>
+
+<main>
+    <div class="dial-zone">
+        <div class="speedometer-dial-container" id="speedDial">
+            <div class="speed-value">0 <span class="speed-unit">KM/S</span></div>
         </div>
-
-        <div class="time-date-container">
-            <div class="time" id="clock">22:08</div>
-            <div class="sub-time-info" id="date">29.12.2026 Salı</div>
-        </div>
-
-        <div class="brand-section">
-            <button class="brand-pill" onclick="openSettings()">Kokpitle Fabia</button>
-        </div>
-    </header>
-
-    <!-- Ana Gövde -->
-    <main class="main-layout">
-        
-        <!-- Sol Panel -->
-        <section class="left-column">
-            <!-- Üst Durum Çubuğu -->
-            <div class="car-top-status">
-                <div class="headlight-indicator" id="headlightBtn">
-                    <svg class="headlight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M4.93 19.07l2.83-2.83M18 12h4M19.07 4.93l-2.83 2.83M18 19.07l-2.83-2.83M12 18v4"></path></svg>
-                    <span>Farlar Kapalı</span>
-                </div>
-
-                <!-- Kadranlı Hız Göstergesi (Ortada) -->
-                <div class="speedometer-dial-container" id="dialContainer">
-                    <!-- Başlangıçta GPS hızı sıfırken ibre ve sayı görünmez veya sıfırda durur -->
-                    <span class="speed-number" id="speedDisp">0</span>
-                    <svg class="dial-svg" viewBox="0 0 100 100">
-                        <!-- Arka Plan Yayı (Gri) -->
-                        <path d="M 20 80 A 45 45 0 0 1 80 80" fill="none" stroke="var(--border)" stroke-width="10" stroke-linecap="round"/>
-                        <!-- Aktif Hız Yayı (Vurgu Rengi) -->
-                        <path d="M 20 80 A 45 45 0 0 1 80 80" fill="none" id="activeArc" stroke="var(--accent-green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="210"/>
-                        <!-- İbre -->
-                        <line x1="50" y1="85" x2="50" y2="35" stroke="var(--text-primary)" stroke-width="4" stroke-linecap="round" class="dial-needle" id="needle"/>
-                    </svg>
-                </div>
-
-                <div class="quick-brightness">
-                    <span>☀</span>
-                    <input type="range" min="0.3" max="1" step="0.05" value="1" oninput="setBrightness(this.value)">
-                </div>
-            </div>
-
-            <!-- 3D Araba Sahnesi -->
-            <div class="car-stage">
-                <model-viewer src="araba.glb" camera-controls auto-rotate shadow-intensity="1" touch-action="pan-y"></model-viewer>
-            </div>
-
-            <!-- Kontroller Kutusu -->
-            <div class="control-pill">
-                <div class="connectivity-group">
-                    <button class="action-button"><span>🚗</span> Android Auto</button>
-                    <button class="action-button"><span>🍎</span> CarPlay</button>
-                </div>
-
-                <div class="audio-controls">
-                    <div class="vol-group">
-                        <button class="vol-btn" onclick="adjustVol(-10)">-</button>
-                        <div class="vol-slide-container"><div class="vol-slide-fill" id="volFill"></div></div>
-                        <button class="vol-btn" onclick="adjustVol(10)">+</button>
-                    </div>
-
-                    <button class="mute-btn" id="muteBtn" onclick="toggleMute()">Sessiz</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sağ Taraf: Uygulama Izgarası -->
-        <section class="right-column">
-            <div class="app-card">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><div class="status-dot"></div></div>
-                <div class="app-label">Uygulamalar</div>
-            </div>
-
-            <div class="app-card">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><div class="status-dot"></div></div>
-                <div class="app-label">Telefon</div>
-            </div>
-
-            <div class="app-card">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg><div class="status-dot"></div></div>
-                <div class="app-label">Navigasyon</div>
-            </div>
-
-            <div class="app-card">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg><div class="status-dot"></div></div>
-                <div class="app-label">Müzik</div>
-            </div>
-
-            <div class="app-card">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><div class="status-dot"></div></div>
-                <div class="app-label">Uygulamalar</div>
-            </div>
-
-            <div class="app-card" onclick="openSettings()">
-                <div class="app-icon-wrap"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33d.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><div class="status-dot"></div></div>
-                <div class="app-label">Ayarlar</div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Ayarlar Ekranı -->
-    <div class="settings-overlay" id="settingsScreen">
-        <button class="close-settings" onclick="closeSettings()">Kapat X</button>
-        <div class="settings-sidebar">
-            <div class="settings-nav-item active" onclick="switchTab('appearance')">Görünüm</div>
-            <div class="settings-nav-item" onclick="switchTab('welcome')">Karşılama</div>
-            <div class="settings-nav-item" onclick="switchTab('screen')">Ekran ve ses</div>
-            <div class="settings-nav-item" onclick="switchTab('alerts')">Uyarılar</div>
-            <div class="settings-nav-item" onclick="switchTab('apps')">Uygulamalar</div>
-            <div class="settings-nav-item" onclick="switchTab('device')">Cihaz ve izinler</div>
-        </div>
-        <div class="settings-content">
-            <div class="settings-panel active" id="panel-appearance">
-                <div class="setting-group">
-                    <h2>Renk teması</h2>
-                    <div class="theme-grid">
-                        <div class="theme-swatch active" style="background-color: var(--accent-green);" onclick="setTheme('green')">Yeşil</div>
-                        <div class="theme-swatch" style="background-color: var(--accent-blue);" onclick="setTheme('blue')">Mavi</div>
-                        <div class="theme-swatch" style="background-color: #06b6d4;" onclick="setTheme('turquoise')">Turkuaz</div>
-                        <div class="theme-swatch" style="background-color: #f97316;" onclick="setTheme('orange')">Turuncu</div>
-                        <div class="theme-swatch" style="background-color: #a855f7;" onclick="setTheme('purple')">Mor</div>
-                        <div class="theme-swatch" style="background-color: #f43f5e;" onclick="setTheme('red')">Kırmızı</div>
-                        <div class="theme-swatch" style="background-color: #ec4899;" onclick="setTheme('pink')">Pembe</div>
-                        <div class="theme-swatch" style="background-color: #64748b;" onclick="setTheme('gray')">Grafit</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="settings-panel" id="panel-welcome">
-                <div class="setting-group">
-                    <h2>Karşılama yazısı</h2>
-                    <input type="text" class="input-text" id="welcomeInput" value="Hoş geldin Ahmet" oninput="updateWelcome(this.value)">
-                </div>
-            </div>
-
-            <div class="settings-panel" id="panel-device">
-                <div class="setting-group">
-                    <h2>Gerçek İzinler</h2>
-                    <button class="permission-btn" onclick="requestLocationPermission()">Konum İzni İste (GPS)</button>
-                    <span id="locStatus">İzin bekleniyor...</span>
-                    
-                    <button class="permission-btn" onclick="requestNotificationPermission()">Bildirim İzni İste</button>
-                    <span id="notifyStatus">İzin bekleniyor...</span>
-                </div>
-            </div>
+        <div class="zoom-controls">
+            <button onclick="changeZoom(-0.1)">-</button>
+            <button onclick="resetZoom()">S</button>
+            <button onclick="changeZoom(0.1)">+</button>
         </div>
     </div>
 
-    <!-- Scriptler -->
-    <script>
-        // Saat Güncelleme
-        function updateTime() {
-            const now = new Date();
-            document.getElementById('clock').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            document.getElementById('date').textContent = now.toLocaleDateString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', weekday:'long'});
+    <div class="car-zone">
+        <model-viewer src="araba.glb" camera-controls auto-rotate touch-action="pan-y"></model-viewer>
+    </div>
+</main>
+
+<div class="control-panel">
+    <div class="card">
+        <span>Ses Kontrolü</span>
+        <div class="volume-controls">
+            <button class="vol-btn" onclick="adjustVol(-10)">-</button>
+            <div class="vol-bar"><div class="vol-fill" id="volBar"></div></div>
+            <button class="vol-btn" onclick="adjustVol(10)">+</button>
+        </div>
+    </div>
+    <div class="card">
+        <span>Sessiz</span>
+        <button class="vol-btn" onclick="toggleMute()">M</button>
+    </div>
+</div>
+
+<!-- Ayarlar Modalı (Tema) -->
+<div class="modal" id="settingsModal">
+    <div class="modal-content">
+        <h3>Tema Rengi</h3>
+        <div class="theme-palette">
+            <button class="theme-option" onclick="setTheme('#0a0c10', '#3fb950')">Klasik Yeşil</button>
+            <button class="theme-option" onclick="setTheme('#071921', '#00d2ff')">Turkuaz</button>
+            <button class="theme-option" onclick="setTheme('#1e1302', '#f28c18')">Turuncu</button>
+            <button class="theme-option" onclick="setTheme('#1a0a1a', '#ec4899')">Pembe</button>
+        </div>
+        <button class="settings-btn" onclick="closeModal()">Kapat</button>
+    </div>
+</div>
+
+<!-- Zaman Ayar Modalı -->
+<div class="modal" id="timeModal">
+    <div class="modal-content">
+        <h3>Zaman Senkronizasyonu</h3>
+        <div class="setting-item">
+            <span>Manuel Tarih/Saat:</span>
+            <input type="time" id="manualTime">
+        </div>
+        <button class="settings-btn" onclick="applyManualTime()">Uygula</button>
+        <button class="settings-btn" onclick="syncTime()">Cihaz Saatini Al</button>
+        <button class="settings-btn" onclick="closeTimeModal()">Kapat</button>
+    </div>
+</div>
+
+<script>
+    // Ses Kontrolü
+    let volume = 40;
+    let isMuted = false;
+
+    function adjustVol(amt) {
+        if(isMuted) toggleMute();
+        volume = Math.max(0, Math.min(100, volume + amt));
+        updateVolUI();
+        if(window.AndroidBridge) {
+            if(amt > 0) window.AndroidBridge.increaseDeviceVolume();
+            else window.AndroidBridge.decreaseDeviceVolume();
         }
-        setInterval(updateTime, 1000);
-        updateTime();
+    }
 
-        // Far Butonu
-        document.getElementById('headlightBtn').addEventListener('click', function() {
-            this.classList.toggle('active');
-            this.querySelector('span').textContent = this.classList.contains('active') ? 'Farlar Açık' : 'Farlar Kapalı';
-        });
-
-        // Dinamik Tema (Arka Plan Dahil) Yönetimi
-        const themeConfig = {
-            green: { bg: '#07090e', accent: '#34d399' },
-            blue: { bg: '#0a101f', accent: '#38bdf8' },
-            turquoise: { bg: '#06131c', accent: '#06b6d4' },
-            orange: { bg: '#170c06', accent: '#f97316' },
-            purple: { bg: '#11071f', accent: '#a855f7' },
-            red: { bg: '#1f0709', accent: '#ef4444' },
-            pink: { bg: '#1a0713', accent: '#ec4899' },
-            gray: { bg: '#0d1117', accent: '#64748b' }
-        };
-
-        function setTheme(colorName) {
-            const root = document.documentElement;
-            document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-
-            const theme = themeConfig[colorName] || themeConfig.green;
-            root.style.setProperty('--accent-green', theme.accent);
-            root.style.setProperty('--bg-color', theme.bg);
+    function toggleMute() {
+        isMuted = !isMuted;
+        updateVolUI();
+        if(window.AndroidBridge && window.AndroidBridge.setMute) {
+            window.AndroidBridge.setMute(isMuted);
         }
+    }
 
-        // Ses ve Sessiz
-        let volume = 40;
-        let isMuted = false;
-        function updateVolumeUI() {
-            if(isMuted) {
-                document.getElementById('volFill').style.width = '0%';
-                document.getElementById('muteBtn').classList.add('muted');
-            } else {
-                document.getElementById('volFill').style.width = volume + '%';
-                document.getElementById('muteBtn').classList.remove('muted');
-            }
+    function updateVolUI() {
+        document.getElementById('volBar').style.width = isMuted ? '0%' : volume + '%';
+    }
+
+    // Zoom Kontrolü
+    let zoom = 1.0;
+    function changeZoom(delta) {
+        zoom = Math.max(0.6, Math.min(1.5, zoom + delta));
+        document.getElementById('speedDial').style.transform = `scale(${zoom})`;
+    }
+    function resetZoom() {
+        zoom = 1.0;
+        document.getElementById('speedDial').style.transform = `scale(1.0)`;
+    }
+
+    // Saat Senkronizasyonu
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').textContent = now.toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'});
+        document.getElementById('date').textContent = now.toLocaleDateString('tr-TR');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function syncTime() {
+        updateClock();
+        if(window.AndroidBridge && window.AndroidBridge.syncTimeWithDevice) {
+            window.AndroidBridge.syncTimeWithDevice(Date.now());
         }
-        function adjustVol(amt) {
-            if(isMuted) { isMuted = false; updateVolumeUI(); }
-            volume = Math.max(0, Math.min(100, volume + amt));
-            updateVolumeUI();
+        closeTimeModal();
+    }
+
+    function applyManualTime() {
+        const manualTime = document.getElementById('manualTime').value;
+        if(manualTime) {
+            document.getElementById('clock').textContent = manualTime;
         }
-        function toggleMute() { isMuted = !isMuted; updateVolumeUI(); }
+        closeTimeModal();
+    }
 
-        // Parlaklık Ayarı
-        function setBrightness(val) {
-            document.documentElement.style.setProperty('--screen-brightness', val);
-        }
+    // Tema Değişimi
+    function setTheme(bg, accent) {
+        document.documentElement.style.setProperty('--surface', bg);
+        document.documentElement.style.setProperty('--surface-hover', adjustBrightness(bg, 15));
+        document.documentElement.style.setProperty('--accent-green', accent);
+    }
 
-        // Gerçek GPS Hız Okuma ve Kadran Animasyonu (0-120 km/h)
-        const maxSpeed = 120;
-        const needle = document.getElementById('needle');
-        const activeArc = document.getElementById('activeArc');
+    function adjustBrightness(hex, percent) {
+        // Renk tonunu hafif açan yardımcı fonksiyon
+        return hex; // Basitleştirilmiş
+    }
 
-        if ("geolocation" in navigator) {
-            navigator.geolocation.watchPosition(function(position) {
-                const speedKmh = position.coords.speed ? Math.round(position.coords.speed * 3.6) : 0;
-                document.getElementById('speedDisp').textContent = speedKmh;
-
-                // Yay ve ibre hesaplamaları
-                const clampedSpeed = Math.min(maxSpeed, speedKmh);
-                const percentage = clampedSpeed / maxSpeed;
-                
-                // SVG içindeki yarım daire için rotate-offset mantığı
-                const angle = percentage * 180 - 90;
-                needle.style.transform = `rotate(${angle}deg)`;
-
-                // Aktif çubuk uzunluğu (210 tam uzunluk)
-                const offset = 210 - (percentage * 210);
-                activeArc.style.strokeDashoffset = offset;
-
-                // 80 km/saatten sonra kırmızya dönme mantığı
-                if(speedKmh >= 80) {
-                    activeArc.style.stroke = 'var(--alert-red)' ;
-                    needle.style.stroke = 'var(--alert-red)';
-                } else {
-                    activeArc.style.stroke = 'var(--accent-green)';
-                    needle.style.stroke = 'var(--text-primary)';
-                }
-            }, function(err) {
-                console.warn("GPS hatası:", err);
-            }, { enableHighAccuracy: true });
-        }
-
-        // Gerçek İzin İsteme Fonksiyonları
-        function requestLocationPermission() {
-            const status = document.getElementById('locStatus');
-            status.textContent = "İzin İsteniyor...";
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    () => { status.textContent = "✓ İzin Verildi"; status.style.color = "var(--accent-green)"; },
-                    () => { status.textContent = "✗ İzin Reddedildi"; status.style.color = "var(--alert-red)"; }
-                );
-            } else {
-                alert("Bu cihaz konum servislerini desteklemiyor.");
-            }
-        }
-
-        function requestNotificationPermission() {
-            const status = document.getElementById('notifyStatus');
-            status.textContent = "İzin İsteniyor...";
-            if ("Notification" in window) {
-                Notification.requestPermission().then(perm => {
-                    if (perm === "granted") {
-                        status.textContent = "✓ İzin Verildi";
-                        status.style.color = "var(--accent-green)";
-                    } else {
-                        status.textContent = "✗ İzin Reddedildi";
-                        status.style.color = "var(--alert-red)";
-                    }
-                });
-            } else {
-                alert("Bu tarayıcı bildirimleri desteklemiyor.");
-            }
-        }
-
-        // Arayüz Yönetimi
-        function updateWelcome(val) { document.getElementById('mainWelcomeTitle').textContent = val || 'Hoş geldin'; }
-        function openSettings() { document.getElementById('settingsScreen').style.display = 'grid'; }
-        function closeSettings() { document.getElementById('settingsScreen').style.display = 'none'; }
-        function switchTab(id) {
-            document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-            document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
-            document.getElementById('panel-' + id).classList.add('active');
-        }
-    </script>
+    // Modal Yönetimi
+    function openModal() { document.getElementById('settingsModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('settingsModal').style.display = 'none'; }
+    function openTimeModal() { document.getElementById('timeModal').style.display = 'flex'; }
+    function closeTimeModal() { document.getElementById('timeModal').style.display = 'none'; }
+</script>
 </body>
 </html>
