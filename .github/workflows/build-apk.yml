@@ -1,3 +1,4 @@
+name: Build Kokpitle Fabia APK
 
 on:
   push:
@@ -22,18 +23,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Android SDK Lisanslarını Onayla
+      - name: Android SDK Paketlerini ve Lisanslarını Kur
         run: |
-          mkdir -p $HOME/Android/Sdk/licenses
-          echo "8933bad161af4178b1185d8a377bb41da72598ba" > $HOME/Android/Sdk/licenses/android-sdk-license
-          echo "d56f5187473751e9f9a1b6597802ba77c041a22d" >> $HOME/Android/Sdk/licenses/android-sdk-license
-          echo "24333f8a63b6825ea9c5ff14f86c7885564b1c8f" >> $HOME/Android/Sdk/licenses/android-sdk-license
-          echo "84831b0e096d3a967e02f72465eefd897e632d64" >> $HOME/Android/Sdk/licenses/android-sdk-license
-          echo "d977f6f28b14ef6388e2380ac564cd86df766fb7" >> $HOME/Android/Sdk/licenses/android-sdk-license
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          export ANDROID_HOME=$HOME/Android/Sdk
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-10406996_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          rm cmdline-tools.zip
+          
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | sdkmanager --licenses || true
+          yes | sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Bağımlılıkları yükle
         run: npm ci --no-audit --no-fund || npm install
