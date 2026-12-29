@@ -3,43 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kokpitle Fabia</title>
+    <title>Kokpitile Fabia</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
     <style>
         :root {
-            --bg-color: #07090e;
-            --surface: #10151f;
-            --surface-hover: #1a2333;
-            --border: #26334d;
-            --text-primary: #f0f4f8;
-            --text-secondary: #8c9cb3;
-            --accent-green: #34d399;
-            --accent-blue: #38bdf8;
-            --danger: #ef4444;
+            --bg: #0b0c10;
+            --surface: #14171f;
+            --surface-hover: #1f242d;
+            --border: #2b3240;
+            --text-main: #ffffff;
+            --text-muted: #8a99ad;
+            --accent: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.25);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             user-select: none;
             -webkit-user-select: none;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-primary);
+            background-color: var(--bg);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            padding: 24px;
+            padding: 20px;
             gap: 20px;
             overflow-x: hidden;
         }
 
-        /* Üst Bilgi Çubuğu */
-        .top-bar {
+        /* Üst Bilgi Alanı */
+        .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -47,447 +46,406 @@
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 16px 28px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        .welcome-section {
-            display: flex;
-            align-items: baseline;
-            gap: 16px;
-        }
-
-        .welcome-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-primary);
+        .welcome-block {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .online-dot {
             width: 10px;
             height: 10px;
-            background-color: #10b981;
             border-radius: 50%;
-            display: inline-block;
+            background-color: var(--accent);
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
         }
 
-        .clock-date {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
+        .welcome-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .clock-block {
             display: flex;
             flex-direction: column;
+            align-items: center;
             gap: 4px;
         }
 
-        .time {
+        .time-display {
             font-size: 2.2rem;
             font-weight: 800;
-            color: var(--text-primary);
             line-height: 1;
         }
 
-        .date-status {
+        .date-display {
             font-size: 0.95rem;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             font-weight: 500;
         }
 
-        .top-right {
+        .header-right {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 16px;
         }
 
-        .media-status {
+        .brand-logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: rgba(16, 21, 31, 0.8);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 8px 16px;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        .media-icon {
-            color: var(--accent-green);
-        }
-
-        .brand-pill {
+            gap: 8px;
             background: var(--surface-hover);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 8px 18px;
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--accent-green);
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 0.95rem;
         }
 
-        /* Ana Gövde Düzeni */
+        .brand-icon {
+            color: var(--text-main);
+        }
+
+        .media-widget {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 18px;
+        }
+
+        .media-icon-wrap {
+            color: var(--accent);
+            background: rgba(34, 197, 94, 0.12);
+            padding: 8px;
+            border-radius: 12px;
+            display: flex;
+        }
+
+        .media-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .media-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .media-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Ana İçerik Izgarası */
         .main-layout {
             display: grid;
-            grid-template-columns: 1fr 1.3fr;
+            grid-template-columns: 1.15fr 1fr;
             gap: 20px;
-            flex-grow: 1;
+            flex: 1;
         }
 
-        /* Sol Taraf: 3D Araba ve Ses Kontrolü */
+        /* Sol Kolon */
         .left-column {
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
-        .car-card {
-            background: var(--surface);
+        .car-container {
+            background: linear-gradient(135deg, var(--surface) 0%, rgba(20, 23, 31, 0.6) 100%);
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 16px;
-            flex-grow: 1;
-            min-height: 380px;
+            flex: 1;
+            min-height: 340px;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
-            overflow: hidden;
-            background: linear-gradient(145deg, #10151f 0%, #0d121a 100%);
-        }
-
-        .car-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 70% 30%, rgba(56, 189, 248, 0.06), transparent 60%);
-            pointer-events: none;
         }
 
         model-viewer {
             width: 100%;
             height: 100%;
-            min-height: 350px;
+            min-height: 300px;
             outline: none;
-            cursor: grab;
         }
 
-        model-viewer:active {
-            cursor: grabbing;
-        }
-
-        /* Android Auto / CarPlay & Ses Kontrol Çubuğu */
-        .control-pill {
+        .control-bar {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 16px 24px;
+            padding: 16px 20px;
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            align-items: center;
         }
 
-        .connectivity-group {
+        .tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            background: var(--surface-hover);
+            color: var(--text-muted);
+        }
+
+        .tab.active {
+            border-color: var(--border);
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .volume-group {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--accent-blue);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-        }
-
-        .carplay-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-secondary);
-        }
-
-        .volume-controls {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .speaker-icon {
-            color: var(--accent-green);
-        }
-
         .vol-btn {
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            width: 44px;
-            height: 44px;
+            width: 38px;
+            height: 38px;
             border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-hover);
+            color: var(--text-main);
+            font-size: 1.3rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
-            font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.1s;
         }
 
         .vol-btn:active {
             transform: scale(0.92);
-            background: var(--border);
         }
 
-        .vol-slider-track {
-            width: 140px;
+        .volume-bar {
+            width: 130px;
             height: 8px;
             background: var(--border);
             border-radius: 999px;
             overflow: hidden;
-            display: flex;
         }
 
-        .vol-slider-fill {
+        .volume-fill {
             height: 100%;
-            width: 65%;
-            background: linear-gradient(90deg, #10b981, var(--accent-green));
+            width: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
             transition: width 0.15s ease;
         }
 
-        /* Sağ Taraf: Uygulama Izgarası */
-        .right-column {
+        /* Sağ Kolon: 6 Uygulama Kutucuğu */
+        .apps-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(2, 1fr);
             gap: 20px;
         }
 
-        .app-card {
+        .app-tile {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 28px 24px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
+            transition: transform 0.15s, border-color 0.15s;
+            cursor: pointer;
         }
 
-        .app-card:hover {
-            border-color: rgba(52, 211, 153, 0.4);
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        .app-tile:hover {
+            border-color: var(--accent);
         }
 
-        .app-card:active {
+        .app-tile:active {
             transform: scale(0.97);
         }
 
         .app-icon {
-            align-self: flex-start;
-            color: var(--accent-green);
-            background: rgba(52, 211, 153, 0.1);
-            padding: 14px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            padding: 12px;
             border-radius: 16px;
+            display: flex;
+            align-self: flex-start;
+            color: var(--accent);
         }
 
-        .app-label {
+        .app-name {
             font-size: 1.15rem;
             font-weight: 600;
-            color: var(--text-primary);
-            margin-top: 20px;
+            color: var(--text-main);
         }
 
-        /* Duyarlı Tasarım (Tablet ve Telefonlar) */
-        @media (max-width: 1150px) {
+        /* Mobil Duyarlılık */
+        @media (max-width: 1024px) {
             .main-layout {
                 grid-template-columns: 1fr;
             }
-
-            .right-column {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 16px;
+            .apps-grid {
+                grid-template-columns: repeat(3, 1fr);
             }
         }
 
-        @media (max-width: 768px) {
-            body {
-                padding: 12px;
-                gap: 12px;
-            }
-
-            .top-bar {
+        @media (max-width: 650px) {
+            .header {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 16px;
-                padding: 16px 20px;
             }
-
-            .top-right {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .right-column {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-
-            .app-card {
-                padding: 20px;
+            .apps-grid {
+                grid-template-columns: 1fr 1fr;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- Üst Bilgi Alanı -->
-    <header class="top-bar">
-        <div class="welcome-section">
-            <h1 class="welcome-title">
-                <span class="online-dot"></span>
-                Hoş geldin Nihat
-            </h1>
+    <!-- Üst Başlık & Medya -->
+    <header class="header">
+        <div class="welcome-block">
+            <span class="online-dot"></span>
+            <span class="welcome-title">Hoş geldin Nihat</span>
         </div>
 
-        <div class="clock-date">
-            <div class="time" id="clock">21:15</div>
-            <div class="date-status">29.12.2026 Salı · İyi akşamlar</div>
+        <div class="clock-block">
+            <div class="time-display" id="clock">21:22</div>
+            <div class="date-display">29.12.2026 Salı · İyi akşamlar</div>
         </div>
 
-        <div class="top-right">
-            <div class="media-status">
-                <svg class="media-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-                <span>Şu an bir şey çalmıyor</span>
+        <div class="header-right">
+            <div class="brand-logo">
+                <span class="brand-icon">K</span>
+                <span>Kokpitile</span>
             </div>
-            <div class="brand-pill">Kokpitle</div>
+
+            <div class="media-widget">
+                <div class="media-icon-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                </div>
+                <div class="media-text">
+                    <span class="media-title">Şu an bir şey çalmıyor</span>
+                    <span class="media-sub">Müzik uygulamasını açmak için dokunun</span>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Ana Gövde -->
+    <!-- Ana Ekran -->
     <div class="main-layout">
-        
-        <!-- Sol Taraf: 3D Araba ve Ses Kontrolleri -->
+        <!-- Sol Panel: 3D Araba & Ses -->
         <div class="left-column">
-            <div class="car-card">
+            <div class="car-container">
                 <model-viewer 
                     src="araba.glb" 
-                    alt="3D Araba" 
+                    alt="3D Car" 
                     camera-controls 
                     auto-rotate 
-                    shadow-intensity="1"
-                    exposure="1.2"
-                    camera-orbit="45deg 75deg 3m">
+                    shadow-intensity="1">
                 </model-viewer>
             </div>
 
-            <!-- Android Auto / CarPlay & Ses Kontrolleri -->
-            <div class="control-pill">
-                <div class="connectivity-group">
-                    <div class="badge">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="7" ry="7"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-                        <span>Android Auto</span>
-                    </div>
-                    <div class="carplay-badge">
-                        <span>CarPlay</span>
-                    </div>
+            <div class="control-bar">
+                <div class="tabs">
+                    <button class="tab">Android Auto</button>
+                    <button class="tab">CarPlay</button>
                 </div>
 
-                <div class="volume-controls">
-                    <button class="vol-btn" id="volDown" aria-label="Sesi Kıs">-</button>
-                    <div class="vol-slider-track">
-                        <div class="vol-slider-fill" id="volFill"></div>
+                <div class="volume-group">
+                    <button class="vol-btn" id="volDown">-</button>
+                    <div class="volume-bar">
+                        <div class="volume-fill" id="volFill"></div>
                     </div>
-                    <button class="vol-btn" id="volUp" aria-label="Sesi Aç">+</button>
-                    <svg class="speaker-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+                    <button class="vol-btn" id="volUp">+</button>
                 </div>
             </div>
         </div>
 
-        <!-- Sağ Taraf: Uygulama Kutucukları Izgarası -->
-        <section class="right-column">
-            
-            <!-- Radyo -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11a7 7 0 0 0-7-7m8 8c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8m0 4a3 3 0 0 0-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                <div class="app-label">Radyo</div>
+        <!-- Sağ Panel: 6 Ana Uygulama -->
+        <div class="apps-grid">
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11a7 7 0 0 0-7-7m8 8c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8m0 4a3 3 0 0 0-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <span class="app-name">Radyo</span>
             </div>
 
-            <!-- Telefon -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                <div class="app-label">Telefon</div>
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </div>
+                <span class="app-name">Telefon</span>
             </div>
 
-            <!-- Navigasyon -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                <div class="app-label">Navigasyon</div>
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                </div>
+                <span class="app-name">Navigasyon</span>
             </div>
 
-            <!-- Müzik -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-                <div class="app-label">Müzik</div>
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                </div>
+                <span class="app-name">Müzik</span>
             </div>
 
-            <!-- Uygulamalar -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <div class="app-label">Uygulamalar</div>
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                </div>
+                <span class="app-name">Uygulamalar</span>
             </div>
 
-            <!-- Ayarlar -->
-            <div class="app-card" role="button" tabindex="0">
-                <svg class="app-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                <div class="app-label">Ayarlar</div>
+            <div class="app-tile">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33d.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+                <span class="app-name">Ayarlar</span>
             </div>
-
-        </section>
-
+        </div>
     </div>
 
     <script>
-        // Ses Kontrol Mantığı
-        let volume = 65;
-        const volFill = document.getElementById('volFill');
-
-        function updateVolume(newVol) {
-            volume = Math.max(0, Math.min(100, newVol));
-            volFill.style.width = volume + '%';
-            
-            // Eğer WebView içerisinde kullanılıyorsa yerel köprüye sesi iletir
+        let vol = 50;
+        const fill = document.getElementById('volFill');
+        
+        function setVolume(v) {
+            vol = Math.max(0, Math.min(100, v));
+            fill.style.width = vol + '%';
             if (window.AndroidVolumeBridge && typeof window.AndroidVolumeBridge.setMediaVolume === 'function') {
-                window.AndroidVolumeBridge.setMediaVolume(volume);
+                window.AndroidVolumeBridge.setMediaVolume(vol);
             }
         }
 
-        document.getElementById('volUp').addEventListener('click', () => updateVolume(volume + 5));
-        document.getElementById('volDown').addEventListener('click', () => updateVolume(volume - 5));
+        document.getElementById('volUp').addEventListener('click', () => setVolume(vol + 5));
+        document.getElementById('volDown').addEventListener('click', () => setVolume(vol - 5));
+        setVolume(vol);
 
-        // Başlangıç ses seviyesini güncelle
-        updateVolume(volume);
-
-        // Canlı Saat Senkronizasyonu
         function updateClock() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+            document.getElementById('clock').textContent = now.toTimeString().slice(0, 5);
         }
         setInterval(updateClock, 1000);
         updateClock();
