@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akıllı Araç Paneli</title>
+    <title>Kokpitle Fabia</title>
     <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.esm.js"></script>
     <style>
         :root {
@@ -12,10 +12,7 @@
             --text-primary: #ffffff;
             --text-secondary: #8892b0;
             --border: #21262d;
-            --accent-green: #3fb950;
-            --accent-blue: #58a6ff;
-            --accent-red: #f85149;
-            --accent-orange: #d29922;
+            --accent: #3fb950;
         }
 
         body {
@@ -29,7 +26,7 @@
             flex-direction: column;
             width: 100vw;
             height: 100dvh;
-            transition: background-color 0.3s ease;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         header {
@@ -54,7 +51,7 @@
             transition: all 0.2s ease;
         }
 
-        .settings-btn:hover { border-color: var(--accent-blue); }
+        .settings-btn:hover { border-color: var(--accent); }
 
         .time-date-container {
             display: flex;
@@ -91,6 +88,7 @@
             border-radius: 16px;
             position: relative;
             overflow: hidden;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         .speedometer-dial-container {
@@ -99,6 +97,18 @@
             align-items: center;
             transition: transform 0.1s ease;
             transform-origin: center center;
+        }
+
+        .speed-value {
+            font-size: 3rem;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+
+        .speed-unit {
+            font-size: 1rem;
+            color: var(--text-secondary);
         }
 
         .zoom-controls {
@@ -124,6 +134,8 @@
             border-radius: 50%;
         }
 
+        .zoom-controls button:hover { background: rgba(255, 255, 255, 0.1); }
+
         .car-zone {
             display: flex;
             align-items: center;
@@ -132,6 +144,7 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             overflow: hidden;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         model-viewer { width: 100%; height: 100%; outline: none; }
@@ -143,6 +156,7 @@
             padding: 16px;
             border-top: 1px solid var(--border);
             background: rgba(10, 12, 16, 0.9);
+            transition: border-color 0.3s ease;
         }
 
         .card {
@@ -153,6 +167,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         .volume-controls { display: flex; align-items: center; gap: 8px; }
@@ -170,9 +185,8 @@
         }
 
         .vol-bar { width: 80px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
-        .vol-fill { height: 100%; background: var(--accent-green); width: 40%; transition: width 0.2s; }
+        .vol-fill { height: 100%; background: var(--accent); width: 40%; transition: width 0.2s, background-color 0.3s ease; }
 
-        /* Modal Stilleri */
         .modal {
             display: none;
             position: fixed;
@@ -205,7 +219,6 @@
             color: var(--text-primary);
             cursor: pointer;
         }
-        .setting-item { display: flex; justify-content: space-between; align-items: center; }
     </style>
 </head>
 <body>
@@ -250,36 +263,28 @@
     </div>
 </div>
 
-<!-- Ayarlar Modalı (Tema) -->
 <div class="modal" id="settingsModal">
     <div class="modal-content">
         <h3>Tema Rengi</h3>
         <div class="theme-palette">
-            <button class="theme-option" onclick="setTheme('#0a0c10', '#3fb950')">Klasik Yeşil</button>
-            <button class="theme-option" onclick="setTheme('#071921', '#00d2ff')">Turkuaz</button>
-            <button class="theme-option" onclick="setTheme('#1e1302', '#f28c18')">Turuncu</button>
-            <button class="theme-option" onclick="setTheme('#1a0a1a', '#ec4899')">Pembe</button>
+            <button class="theme-option" onclick="setTheme('#0a0c10', '#161a22', '#3fb950')">Klasik Yeşil</button>
+            <button class="theme-option" onclick="setTheme('#071921', '#0d2b38', '#00d2ff')">Turkuaz</button>
+            <button class="theme-option" onclick="setTheme('#1e1302', '#2d1c05', '#f28c18')">Turuncu</button>
+            <button class="theme-option" onclick="setTheme('#1a0a1a', '#291129', '#ec4899')">Pembe</button>
         </div>
         <button class="settings-btn" onclick="closeModal()">Kapat</button>
     </div>
 </div>
 
-<!-- Zaman Ayar Modalı -->
 <div class="modal" id="timeModal">
     <div class="modal-content">
         <h3>Zaman Senkronizasyonu</h3>
-        <div class="setting-item">
-            <span>Manuel Tarih/Saat:</span>
-            <input type="time" id="manualTime">
-        </div>
-        <button class="settings-btn" onclick="applyManualTime()">Uygula</button>
-        <button class="settings-btn" onclick="syncTime()">Cihaz Saatini Al</button>
+        <button class="settings-btn" onclick="syncTime()">Cihaz Saatini Senkronize Et</button>
         <button class="settings-btn" onclick="closeTimeModal()">Kapat</button>
     </div>
 </div>
 
 <script>
-    // Ses Kontrolü
     let volume = 40;
     let isMuted = false;
 
@@ -305,7 +310,6 @@
         document.getElementById('volBar').style.width = isMuted ? '0%' : volume + '%';
     }
 
-    // Zoom Kontrolü
     let zoom = 1.0;
     function changeZoom(delta) {
         zoom = Math.max(0.6, Math.min(1.5, zoom + delta));
@@ -316,7 +320,6 @@
         document.getElementById('speedDial').style.transform = `scale(1.0)`;
     }
 
-    // Saat Senkronizasyonu
     function updateClock() {
         const now = new Date();
         document.getElementById('clock').textContent = now.toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'});
@@ -333,27 +336,12 @@
         closeTimeModal();
     }
 
-    function applyManualTime() {
-        const manualTime = document.getElementById('manualTime').value;
-        if(manualTime) {
-            document.getElementById('clock').textContent = manualTime;
-        }
-        closeTimeModal();
-    }
-
-    // Tema Değişimi
-    function setTheme(bg, accent) {
+    function setTheme(bg, hover, accent) {
         document.documentElement.style.setProperty('--surface', bg);
-        document.documentElement.style.setProperty('--surface-hover', adjustBrightness(bg, 15));
-        document.documentElement.style.setProperty('--accent-green', accent);
+        document.documentElement.style.setProperty('--surface-hover', hover);
+        document.documentElement.style.setProperty('--accent', accent);
     }
 
-    function adjustBrightness(hex, percent) {
-        // Renk tonunu hafif açan yardımcı fonksiyon
-        return hex; // Basitleştirilmiş
-    }
-
-    // Modal Yönetimi
     function openModal() { document.getElementById('settingsModal').style.display = 'flex'; }
     function closeModal() { document.getElementById('settingsModal').style.display = 'none'; }
     function openTimeModal() { document.getElementById('timeModal').style.display = 'flex'; }
